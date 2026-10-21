@@ -1,0 +1,7 @@
+{
+  "search-performance": {"version": 1, "grain": ["date", "page_url"], "fields": {"date": "date", "page_url": "string", "clicks": "number", "impressions": "number"}},
+  "landing-page-traffic": {"version": 1, "grain": ["date", "page_url", "channel"], "fields": {"date": "date", "page_url": "string", "channel": "string", "sessions": "number"}},
+  "traffic-acquisition": {"version": 1, "grain": ["date", "source", "medium"], "fields": {"date": "date", "source": "string", "medium": "string", "sessions": "number"}},
+  "conversions": {"version": 1, "grain": ["date", "page_url", "channel", "event_name"], "fields": {"date": "date", "page_url": "string", "channel": "string", "event_name": "string", "events": "number"}},
+  "page-ownership": {"version": 1, "grain": ["pattern"], "fields": {"pattern": "string", "owner": "string"}}
+}

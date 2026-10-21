@@ -1,0 +1,5 @@
+{
+  "page-level-gsc-ga4-analysis": {"requires": ["search-performance", "landing-page-traffic"], "analysis": "page-comparison"},
+  "weekly-organic-performance": {"requires": ["search-performance", "landing-page-traffic"], "analysis": "page-comparison"},
+  "traffic-anomaly-investigation": {"requires": ["traffic-acquisition"], "analysis": "traffic-changes"}
+}

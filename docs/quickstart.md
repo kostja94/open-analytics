@@ -1,0 +1,29 @@
+---
+title: Quickstart
+description: Run the synthetic page analysis and inspect its evidence
+type: spec
+date: 2026-10-21
+---
+
+# Quickstart
+
+From the repository root:
+
+```powershell
+python -m pip install -e .
+open-analytics discover
+open-analytics run page-level-gsc-ga4-analysis --config examples/demo/config.json --output runs/demo
+python -m unittest discover -s tests -v
+```
+
+Use a fresh output directory for each run. Existing runs are never overwritten.
+
+The output contains report.md, findings.json, normalized.json and manifest.json. The example deliberately includes an unmatched page, tracking parameters and different source timezones.
+
+CSV input must have a single header row. Map alternative export headers explicitly with a binding's mapping object. UI exports with summary headers or missing date dimensions require preparation; they are not silently guessed.
+
+The other runnable workflows are weekly-organic-performance (single-window summary) and traffic-anomaly-investigation (last two observed dates per source/medium). Use the same example config.
+
+For an embedded MCP host, call open_analytics.workflows.execute with an invoke(tool, arguments) callback. The host performs tool discovery, authentication and provider-specific response decoding, returning a rows array in a dictionary. The CLI does not open an MCP session. Test callbacks are fixtures, not live integration evidence.
+
+Run bundles can contain sensitive context and normalized data. Store real runs privately and review them before sharing.

@@ -1,0 +1,63 @@
+{
+  "context": {
+    "site_url": "https://example.com",
+    "channel": "Organic Search",
+    "strip_trailing_slash": true,
+    "drop_query_parameters": [
+      "utm_source",
+      "utm_medium"
+    ],
+    "page_ownership": [
+      {
+        "pattern": "/blog/*",
+        "owner": "content"
+      },
+      {
+        "pattern": "/features/*",
+        "owner": "marketing"
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "platform": "gsc",
+      "dataset": "search-performance",
+      "transport": "csv",
+      "path": "gsc.csv",
+      "timezone": "America/Los_Angeles",
+      "start": "2026-10-13",
+      "end": "2026-10-19",
+      "filters": {
+        "search_type": "web"
+      },
+      "scope": "page",
+      "completeness": "unknown"
+    },
+    {
+      "platform": "ga4",
+      "dataset": "landing-page-traffic",
+      "transport": "csv",
+      "path": "ga4.csv",
+      "timezone": "Asia/Shanghai",
+      "start": "2026-10-13",
+      "end": "2026-10-19",
+      "filters": {
+        "channel": "Organic Search"
+      },
+      "scope": "session",
+      "completeness": "complete"
+    },
+    {
+      "platform": "ga4",
+      "dataset": "traffic-acquisition",
+      "transport": "csv",
+      "path": "traffic.csv",
+      "timezone": "Asia/Shanghai",
+      "start": "2026-10-13",
+      "end": "2026-10-19",
+      "filters": {},
+      "scope": "session",
+      "completeness": "complete"
+    }
+  ]
+}

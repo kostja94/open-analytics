@@ -1,0 +1,13 @@
+# Open Analytics — $workflow
+
+$summary
+
+## Results
+
+$results
+
+## Evidence and Limitations
+
+$warnings
+
+Calculations and input receipts are available in findings.json, normalized.json and manifest.json in this bundle.

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-analytics"
+version = "0.1.0"
+description = "Composable marketing analytics workflows, evidence bundles and agent skills"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+open-analytics = "open_analytics.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+open_analytics = ["resources/*.json", "resources/*.txt"]
