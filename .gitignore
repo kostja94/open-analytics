@@ -1,11 +1,17 @@
 __pycache__/
 *.pyc
 *.egg-info/
+node_modules/
 .venv/
 build/
 dist/
 runs/
 private/
+skills/seo-weekly-report/data/*
+!skills/seo-weekly-report/data/.gitkeep
+skills/seo-weekly-report/reports/*.md
+skills/seo-weekly-report/config/*.yaml
+!skills/seo-weekly-report/config/*.example.yaml
 .env
 .env.*
 !.env.example

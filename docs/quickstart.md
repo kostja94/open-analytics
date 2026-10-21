@@ -27,3 +27,5 @@ The other runnable workflows are weekly-organic-performance (single-window summa
 For an embedded MCP host, call open_analytics.workflows.execute with an invoke(tool, arguments) callback. The host performs tool discovery, authentication and provider-specific response decoding, returning a rows array in a dictionary. The CLI does not open an MCP session. Test callbacks are fixtures, not live integration evidence.
 
 Run bundles can contain sensitive context and normalized data. Store real runs privately and review them before sharing.
+
+For the separate full two-period SEO report, start from [seo-weekly-report](../skills/seo-weekly-report/SKILL.md). Its Node collectors and report bundle require project-specific configuration and credentials; the Python demo command above does not produce that full report.

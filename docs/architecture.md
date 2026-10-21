@@ -23,6 +23,8 @@ date: 2026-10-21
 | Renderers | Present findings as Markdown | src/open_analytics/renderers.py |
 | Context | External customer rules | examples/demo/config.json |
 
+The full two-period SEO weekly report has one owner: `skills/seo-weekly-report/` (Node API collectors, versioned bundle, health checks and report instructions). Its generated data and client configuration are private. The Python `weekly-organic-performance` workflow is a separate, deliberately limited single-window page summary. Do not duplicate the full report template or bundle rules in the Python renderer until that workflow is deliberately replaced and parity tested.
+
 Executable modules use one installable package rather than duplicate top-level implementations. Resources ship with the package. Empty future modules are not created.
 
 ## Composition
@@ -51,4 +53,4 @@ Client configuration is provided externally. The repository contains only synthe
 
 Add a contract first when the required grain or measurement semantics differ. Add a platform mapping without changing the analysis; add a transport without redefining platform metrics. Prove equivalence with controlled fixtures and separately record any live validation.
 
-Reusable theory remains outside this runtime's scope. Execution-specific rules have one owner in this repository. Legacy copies will be migrated only after inspecting their code, provenance and license.
+Reusable theory remains outside this runtime's scope. Execution-specific rules have one owner in this repository. The former standalone weekly-report package has been migrated here as the sole maintained full-report entry; its collectors still require live-provider validation. Future platform adapters should share core contracts rather than introduce another report bundle.

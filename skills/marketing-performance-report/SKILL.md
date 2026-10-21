@@ -7,7 +7,7 @@ description: Produce a scoped organic performance report with Open Analytics; us
 
 Locate an installed Open Analytics runtime or its project checkout. If unavailable, explain the missing dependency rather than inventing a tool call.
 
-Use `open-analytics discover` to inspect supported datasets. Run the `weekly-organic-performance` workflow with an explicit client configuration and a fresh private output directory. Follow `open-analytics run --help` for arguments; provider tool names belong in the host's bindings.
+Choose the scope first. For a full two-period SEO weekly report with GSC, GA4, optional Bing and manual project updates, use [seo-weekly-report](../seo-weekly-report/SKILL.md), which owns that bundle and template. For a limited one-window page summary, use `open-analytics discover` and run the Python `weekly-organic-performance` workflow with explicit client configuration and a fresh private output directory. Follow `open-analytics run --help` for arguments; provider tool names belong in the host's bindings.
 
 Before interpretation, inspect manifest.json for the date window, scope, filters, timezone and completeness. Read findings.json warnings and trace calculations to normalized.json. Keep unavailable data unknown. A source label or UTM alone does not establish causal attribution. Explicitly identify hypotheses and required follow-up evidence.
 
