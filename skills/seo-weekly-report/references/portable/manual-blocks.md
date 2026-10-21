@@ -3,11 +3,12 @@ title: 手动块规范
 description: 定义周报人工补充信息的输入和使用边界
 type: spec
 date: 2026-10-21
+updated: 2026-10-21
 ---
 
 # 手动块规范
 
-API **无法**替代的部分，每周由人填写后交给 Agent。
+平台指标之外的执行与观察信息，可从项目台账或下列可选人工块提供；无需为了执行周报强制创建四个文件。
 
 | 块名 | 模板文件 | 用途 |
 |------|----------|------|
@@ -16,16 +17,16 @@ API **无法**替代的部分，每周由人填写后交给 Agent。
 | `===PROJECT_STATUS===` | project-status-block.txt | 技术 SEO / 执行项 |
 | `===OBSERVATIONS===` | observations-block.txt | 异常与假设 |
 
-**硬性规则**：`week_start` / `week_end` 必须与 bundle `period.current` 一致。
+**周期规则**：`week_start` / `week_end` 应与所述执行窗口一致；若使用 API bundle，再核对其 `period.current`。上线动作日与平台可用数据日不同则分别标明，不强行抹平。
 
 ---
 
 ## Agent 处理要求
 
 1. 解析 YAML 风格字段（冒号后内容）
-2. `===CONTENT===.published` × bundle `gsc.pages` / `ga4.topPages` → 每篇新文：首周点击、sessions、是否已有展示
+2. `===CONTENT===.published` 与当期 GSC/GA4 可见页面证据对照；只有来源覆盖该 URL 与窗口时才报告首周点击、sessions 或展示
 3. `===BACKLINKS===` → 报告外链章；若有 GA4 Referral 可交叉提及（不强制）
-4. 若某块为空，对应章节写「本周未提供」
+4. 若某块为空且项目台账也无此类证据，省略不适用章节或注明项目执行信息未提供；不把缺失写成零产出
 
 ---
 

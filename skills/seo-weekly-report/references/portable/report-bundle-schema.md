@@ -3,9 +3,12 @@ title: Report Bundle Schema
 description: 定义完整 SEO 周报数据包的字段和含义
 type: spec
 date: 2026-10-21
+updated: 2026-10-21
 ---
 
 # report-bundle JSON Schema v1.0.0
+
+本 Schema 只约束可选 Node API 采集器的 JSON 产物，不是周报必须提交的输入格式。GA MCP、内置浏览器／computer use 与用户导出按 [周报证据接入契约](evidence-intake.md) 提供可回查证据，无需伪造同构 bundle。
 
 文件命名：`data/seo-report-bundle-{YYYY-MM-DD}.json`（日期 = current 周周日）
 
@@ -37,17 +40,22 @@ date: 2026-10-21
 {
   "overall": { "clicks", "impressions", "ctr", "avgPosition" },
   "overallPrev": { "..." },
+  "overallScope": "gsc-property-web",
+  "dimensionRowsScope": "returned-rows-only",
+  "dimensionRowLimits": { "page": { "currentRows", "previousRows", "currentAtCap", "previousAtCap" } },
   "overallChange": { "clicksPct", "impressionsPct" },
   "branded": { "clicks", "impressions", "share" },
   "nonBranded": { "clicks", "impressions", "share" },
-  "pages": [{ "url", "clicks", "impressions", "ctr", "position", "clicksPrev", "..." }],
-  "queries": [{ "query", "clicks", "isBranded", "..." }],
+  "pages": [{ "url", "clicks", "impressions", "ctr", "position", "clicksPrev", "rowPresentCurrent", "rowPresentPrevious", "..." }],
+  "queries": [{ "query", "clicks", "isBranded", "rowPresentCurrent", "rowPresentPrevious", "..." }],
   "countries": [],
   "devices": []
 }
 ```
 
-`branded.share` 的分母是返回的可见 query 点击之和，不是 GSC overall；`*Pct` 在上期为 0 时为 null，不得写成 100%。
+新采集器的 `overall` 通过无维度属性级查询取得，不能用 page/query 行求和代替；它覆盖整个 GSC 属性，不自动等于客户指定的页面家族。旧包可能标记 `legacy-page-row-sum-unverified`，不可称为全站总量。`pages`、`queries` 只保留本期/上期高值及两期均有返回行的变化候选，绝非全量行；`dimensionRowLimits` 暴露原始维度查询是否达到 25,000 行上限。`rowPresentCurrent/Previous=false` 时对应指标是 `null`（未返回，不等于真实 0），不得自动算增减。`branded.share` 的分母是返回的可见 query 点击之和，不是 GSC overall；`*Pct` 在上期为 0 时为 null，不得写成 100%。
+
+GA4 原始文件必须有 `parserVersion: 2`：多日期范围由返回行中的隐式 `dateRange` 维度区分，而非每行两套交替指标列。合并器拒绝旧解析器产物，需重新拉取。`ga4.overview.totalUsers` 来自无业务维度的整期 GA4 查询，不可把每日或渠道的用户数相加冒充整期去重用户。
 
 ---
 

@@ -1,4 +1,4 @@
-# Open Analytics — $workflow
+# Open Analytics — $title
 
 $summary
 

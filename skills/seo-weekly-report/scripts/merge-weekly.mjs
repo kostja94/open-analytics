@@ -9,15 +9,16 @@ import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import dotenv from 'dotenv';
 
-import { getReportPeriods, sumMetrics, pctChange } from './lib/ga4-client.mjs';
+import { getReportPeriods, pctChange } from './lib/ga4-client.mjs';
 import { splitBrandedMetrics } from './lib/brand-matcher.mjs';
 import { classifyLandingPage, stripDomain } from './lib/landing-page-classifier.mjs';
 import { buildHealthCheck } from './lib/health-check.mjs';
-import { loadProjectConfig, configPath, PACKAGE_ROOT } from './lib/config.mjs';
+import { loadProjectConfig, configPath, PACKAGE_ROOT, ENV_FILE } from './lib/config.mjs';
 import { assertRawPeriod, selectBing } from './lib/source-selection.mjs';
+import { selectDiagnosticRows } from './lib/report-selection.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: join(__dirname, '.env') });
+dotenv.config({ path: ENV_FILE });
 
 const DATA_DIR = join(PACKAGE_ROOT, 'data');
 
@@ -32,11 +33,13 @@ function loadJsonIfExists(path) {
 }
 
 function buildGa4Overview(ga4) {
-  if (!ga4?.reports?.byChannel) return null;
+  if (!ga4?.reports?.siteOverview || !ga4?.reports?.byChannel) return null;
 
   const channelRows = ga4.reports.byChannel;
-  const cur = sumMetrics(channelRows, 'current');
-  const prev = sumMetrics(channelRows, 'previous');
+  const siteRow = ga4.reports.siteOverview[0];
+  if (!siteRow) return null;
+  const cur = siteRow.metrics.current;
+  const prev = siteRow.metrics.previous;
   const organic = channelRows.find(
     (r) => r.dimensions.sessionDefaultChannelGroup === 'Organic Search'
   );
@@ -207,6 +210,9 @@ function main() {
 
   assertRawPeriod('GSC', gscRaw, periods);
   assertRawPeriod('GA4', ga4Raw, periods);
+  if (ga4Raw && ga4Raw.parserVersion !== 2) {
+    throw new Error('GA4 raw file uses legacy dual-date parsing; refetch it before merging');
+  }
   assertRawPeriod('Bing', bingRaw, periods);
 
   if (!gscRaw && !ga4Raw && !bingRaw) {
@@ -234,11 +240,14 @@ function main() {
     ? {
         overall: gscRaw.overall,
         overallPrev: gscRaw.overallPrev,
+        overallScope: gscRaw.overallScope || 'legacy-page-row-sum-unverified',
+        dimensionRowsScope: gscRaw.dimensionRowsScope || 'returned-rows-only',
+        dimensionRowLimits: gscRaw.dimensionRowLimits || null,
         branded: brandedSplit?.branded || null,
         nonBranded: brandedSplit?.nonBranded || null,
         category: brandedSplit?.category || null,
-        pages: gscPages.slice(0, 50),
-        queries: gscQueries.sort((a, b) => b.clicks - a.clicks).slice(0, 50),
+        pages: selectDiagnosticRows(gscPages, 'url'),
+        queries: selectDiagnosticRows(gscQueries, 'query'),
         countries: (gscRaw.dimensions?.countries || []).slice(0, 20),
         devices: gscRaw.dimensions?.devices || [],
       }

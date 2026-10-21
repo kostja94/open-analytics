@@ -7,10 +7,10 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { getReportPeriods } from './ga4-client.mjs';
 import { stripDomain } from './landing-page-classifier.mjs';
-import { loadProjectConfig } from './config.mjs';
+import { loadProjectConfig, ENV_FILE } from './config.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: join(__dirname, '..', '.env') });
+dotenv.config({ path: ENV_FILE });
 
 const BING_BASE = 'https://ssl.bing.com/webmaster/api.svc';
 

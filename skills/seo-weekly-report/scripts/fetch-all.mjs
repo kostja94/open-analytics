@@ -8,9 +8,10 @@ import { spawnSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { ENV_FILE } from './lib/config.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: join(__dirname, '.env') });
+dotenv.config({ path: ENV_FILE });
 
 function runStep(label, script, { optional = false } = {}) {
   console.log(`\n── ${label} ──`);

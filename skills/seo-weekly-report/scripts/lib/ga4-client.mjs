@@ -6,22 +6,21 @@ import { BetaAnalyticsDataClient } from '@google-analytics/data';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { ENV_FILE } from './config.mjs';
+import { loadGoogleServiceAccountCredentials } from '../../../../platforms/google/service-account.mjs';
+import { runDualPeriodReport as runSharedDualPeriodReport } from '../../../../platforms/ga4/dual-period.mjs';
+import { getReportPeriods } from '../../../../platforms/reporting/week-period.mjs';
+export { getReportPeriods, parseDateOnly } from '../../../../platforms/reporting/week-period.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: join(__dirname, '..', '.env') });
+dotenv.config({ path: ENV_FILE });
 
 export function getGa4Config() {
   const propertyId = process.env.GA4_PROPERTY_ID;
-  const clientEmail = process.env.GA4_CLIENT_EMAIL || process.env.GSC_CLIENT_EMAIL;
-  let privateKey = process.env.GA4_PRIVATE_KEY || process.env.GSC_PRIVATE_KEY;
-
-  if (!propertyId || !clientEmail || !privateKey) {
-    throw new Error(
-      'Missing GA4 credentials. Set GA4_PROPERTY_ID and GA4_* or reuse GSC_* in scripts/.env'
-    );
+  if (!propertyId) {
+    throw new Error('Missing GA4_PROPERTY_ID in scripts/.env');
   }
-
-  privateKey = privateKey.replace(/\\n/g, '\n');
+  const { client_email: clientEmail, private_key: privateKey } = loadGoogleServiceAccountCredentials('ga4');
   return { propertyId, clientEmail, privateKey };
 }
 
@@ -32,94 +31,9 @@ export function createGa4Client() {
   });
 }
 
-export async function runDualPeriodReport(client, propertyId, { dimensions, metrics, dimensionFilter, limit = 10000 }) {
+export async function runDualPeriodReport(client, propertyId, { dimensions, metrics, dimensionFilter, limit = 250000 }) {
   const periods = getReportPeriods(process.env.REPORT_WEEK_END);
-  const request = {
-    property: `properties/${propertyId}`,
-    dateRanges: [
-      { startDate: periods.current.start, endDate: periods.current.end, name: 'current' },
-      { startDate: periods.previous.start, endDate: periods.previous.end, name: 'previous' },
-    ],
-    dimensions: dimensions.map((d) => ({ name: d })),
-    metrics: metrics.map((m) => ({ name: m })),
-    limit,
-  };
-  if (dimensionFilter) request.dimensionFilter = dimensionFilter;
-
-  const [response] = await client.runReport(request);
-  return { periods, rows: parseDualPeriodRows(response, dimensions, metrics) };
-}
-
-function parseDualPeriodRows(response, dimensions, metrics) {
-  const parsed = [];
-  if (!response.rows) return parsed;
-
-  for (const row of response.rows) {
-    const dimValues = {};
-    dimensions.forEach((name, i) => {
-      dimValues[name] = row.dimensionValues[i]?.value ?? '';
-    });
-    const metricValues = { current: {}, previous: {} };
-    metrics.forEach((name, mi) => {
-      const baseIdx = mi * 2;
-      metricValues.current[name] = parseMetric(row.metricValues[baseIdx]?.value);
-      metricValues.previous[name] = parseMetric(row.metricValues[baseIdx + 1]?.value);
-    });
-    parsed.push({ dimensions: dimValues, metrics: metricValues });
-  }
-  return parsed;
-}
-
-function parseMetric(val) {
-  if (val === undefined || val === null || val === '') return 0;
-  const n = Number(val);
-  return Number.isFinite(n) ? n : 0;
-}
-
-export function getReportPeriods(weekEndOverride) {
-  const weekEnd = weekEndOverride ? parseDateOnly(weekEndOverride) : getLastSunday();
-  if (weekEndOverride && weekEnd.getDay() !== 0) {
-    const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    console.warn(
-      `WARNING: REPORT_WEEK_END ${weekEndOverride} is ${labels[weekEnd.getDay()]}, not Sunday. ` +
-        'Use the Sunday that ends the report week (Mon–Sun).'
-    );
-  }
-  const currentEnd = weekEnd;
-  const currentStart = addDays(currentEnd, -6);
-  const previousEnd = addDays(currentStart, -1);
-  const previousStart = addDays(previousEnd, -6);
-
-  return {
-    current: { start: formatDate(currentStart), end: formatDate(currentEnd) },
-    previous: { start: formatDate(previousStart), end: formatDate(previousEnd) },
-    fileSuffix: formatDate(currentEnd),
-  };
-}
-
-function getLastSunday(ref = new Date()) {
-  const d = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
-  const dow = d.getDay();
-  d.setDate(d.getDate() - (dow === 0 ? 7 : dow));
-  return d;
-}
-
-export function parseDateOnly(str) {
-  const [y, m, d] = str.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function addDays(date, n) {
-  const d = new Date(date);
-  d.setDate(d.getDate() + n);
-  return d;
-}
-
-function formatDate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return runSharedDualPeriodReport(client, propertyId, periods, { dimensions, metrics, dimensionFilter, limit });
 }
 
 export function sumMetrics(rows, period = 'current') {

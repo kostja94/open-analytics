@@ -22,10 +22,10 @@ The output contains report.md, findings.json, normalized.json and manifest.json.
 
 CSV input must have a single header row. Map alternative export headers explicitly with a binding's mapping object. UI exports with summary headers or missing date dimensions require preparation; they are not silently guessed.
 
-The other runnable workflows are weekly-organic-performance (single-window summary) and traffic-anomaly-investigation (last two observed dates per source/medium). Use the same example config.
+The other runnable workflows are weekly-organic-performance (a single-window **diagnostic snapshot, not a weekly report**) and traffic-anomaly-investigation (last two observed dates per source/medium). Use the same example config.
 
 For an embedded MCP host, call open_analytics.workflows.execute with an invoke(tool, arguments) callback. The host performs tool discovery, authentication and provider-specific response decoding, returning a rows array in a dictionary. The CLI does not open an MCP session. Test callbacks are fixtures, not live integration evidence.
 
 Run bundles can contain sensitive context and normalized data. Store real runs privately and review them before sharing.
 
-For the separate full two-period SEO report, start from [seo-weekly-report](../skills/seo-weekly-report/SKILL.md). Its Node collectors and report bundle require project-specific configuration and credentials; the Python demo command above does not produce that full report.
+For the separate full two-period SEO report, start from [seo-weekly-report](../skills/seo-weekly-report/SKILL.md). Its [evidence intake](../skills/seo-weekly-report/references/portable/evidence-intake.md) accepts Analytics MCP, authorized browser observations, user exports or the optional Node API collector. Only the API collector requires project-specific credentials; the Python demo command above does not produce a full report.

@@ -1,8 +1,9 @@
 ---
 title: Referral 外链归因与专项报告
-description: 定义可选的外链登记表与 Referral 匹配规则
+description: 定义外链登记表、GA4 Referral 采集与证据分级，禁止将域名流量误写为单篇文章效果。
 type: spec
 date: 2026-10-21
+updated: 2026-10-21
 ---
 
 # Referral 外链归因与专项报告
@@ -15,7 +16,7 @@ date: 2026-10-21
 |---|---|
 | 通用归因顺序、健康检查、报告结构 | 本文件 |
 | 项目域名、排除域、事件名、外链状态与目标页 | 项目的 `backlink-registry.yaml` |
-| 项目页面分类 | 项目配置或分类器 |
+| 项目页面分类 | 项目的 `landing-page-rules.yaml` |
 | 当周数值 | `referral-bundle-YYYY-MM-DD.json` 或当周 GA4 导出 |
 
 不得把示例阈值、历史报告或项目说明反向写成产品事实。
@@ -29,17 +30,19 @@ date: 2026-10-21
 - 项目页面分类规则；
 - 上周报告和当周外链变更可选。
 
+执行器位于本 Skill 的 `scripts/referral/`，从 `scripts/` 运行 `npm run fetch-referral-all`；设置 `OPEN_ANALYTICS_PROJECT_ROOT` 指向项目的 Referral 报告目录。项目只保存 registry、分类规则、私有 `.env`、数据和历史报告，不复制通用脚本。自动采集须固定生产 `ga4Hostname` 和 GA4 `Referral` 渠道，且原始数据的 `parserVersion` 必须为 2；旧版多周期结果需要重拉。
+
 手动降级模式使用 GA4 导出的 Referral `Session source / medium`、`Landing page × Session source`、可选的 `Page referrer × Landing page` 与事件数据。缺少哪类数据，就跳过依赖它的结论并标注精度限制。
 
 ## 3. 归因规则
 
-按以下优先级匹配，禁止重复计数：
+按以下证据层级报告，禁止跨层偷换或重复计数：
 
-1. `pageReferrer` 的域名和文章 path 精确匹配 registry URL；
-2. `sessionSource` 匹配 registry domain；
-3. 明确配置的 UTM source/medium/campaign 匹配。
+1. `pageReferrer` 的域名和文章 path 精确匹配 registry URL，只说明出现了文章级引用信号；事件级 referrer 的 `sessions` 不当作可靠单篇文章流量。
+2. `sessionSource` 匹配 registry domain，是域名级候选 sessions，不等于该篇外链带来的 sessions。多篇文章共享域名时，单篇 sessions 留空，不均分、不复制。
+3. 若有专属且已验证的 UTM campaign/content，可另行做链接级归因；当前执行器不推断此层。
 
-同域存在多篇文章且只有域名级数据时，只能报告域名级总量，标注 `DOMAIN_LEVEL_AMBIGUOUS`；不得把总量完整复制给每篇文章。自有域、支付域和 registry 中的排除域不计入外链 Referral。
+即便域名只登记一篇文章，域名流量也只能标为“该文章的候选来源域流量”，因为同域可能有未登记的入口。全站 Referral 总量取经过 hostname 和渠道筛选的无维度查询；不得相加各 source 的 `totalUsers`。`pagePath × source` 和 referrer 报表只做诊断，不能以其行总和替代全站总量。自有域、支付域和 registry 排除域不计入候选域名。
 
 ## 4. 数据健康
 
@@ -50,21 +53,21 @@ date: 2026-10-21
 | 当前与对比周期等长且对齐 | 停止环比计算 |
 | registry 至少一条 live 记录 | 不生成单链分析 |
 | GA4 Referral 数据存在 | 标明零数据或属性/周期待核查 |
-| `pageReferrer` 覆盖率 | 覆盖不足时降级为域名级归因 |
+| `pageReferrer` 证据 | 缺失或覆盖不足时明确只报告域名级候选 |
 | 量级与历史基线合理 | 标注属性、hostname 或筛选器风险 |
 
 必须区分“真实零流量”和“无法归因”。Referral 为零时依次检查：链接是否仍存在、目标域是否正确、重定向是否丢失 referrer、GA4 属性/hostname 是否正确、排除规则是否误伤，以及是否需要补 UTM。
 
 ## 5. 分析维度
 
-- 全站 Referral 与已追踪外链 Referral 的规模和占比；
-- 单链 sessions、users、engagement、落地页和事件；
-- 实际落地页与 registry `targetUrl` 的匹配度；
-- 按主题簇、批次与落地页类型聚合；
+- 全站 Referral 与已登记来源域候选 sessions 的规模和占比，准确标注两者层级；
+- 单域 sessions 和同域多链歧义，不输出无法证实的单篇 users 或转化；
+- 候选来源域的落地页与 registry `targetUrl` 是否一致；
+- 主题簇、批次仅在证据能区分来源文章时给出流量聚合；
 - registry 之外的新 Referral 来源；
-- 发布后零流量、环比骤降、低目标页匹配和域名级歧义。
+- 来源域未见 Referral、环比骤降、目标页不符及同域多链歧义。
 
-阈值应优先来自项目配置或历史基线。没有项目阈值时，可将以下值作为待验证的初始告警，而不是行业基准：发布满 7 天仍为 0 sessions、周环比下降超过 40%、目标页匹配率低于 20%、`pageReferrer` 覆盖率低于 40%。
+阈值应来自项目配置或历史基线；没有依据时不自动宣称“单链零流量”“低转化”或套用固定百分比。来源域未见 Referral 与链接本身零流量不是一回事。
 
 ## 6. 输出方式
 
@@ -72,10 +75,10 @@ date: 2026-10-21
 
 1. 数据健康与归因精度；
 2. 核心看板；
-3. 单链效果；
-4. 落地页与目标页匹配；
-5. 转化事件（有数据才写）；
-6. 主题簇与批次；
+3. 来源域候选表现与单篇文章的证据等级；
+4. 来源域落地页与登记目标页匹配；
+5. 转化事件（有数据才写，且不得宣称单篇归因）；
+6. 可归因时的主题簇与批次；
 7. 异常、新来源和下一步动作。
 
 用户要求全站 SEO 周报时，将 Referral 作为独立小节并保持篇幅服从主要搜索结论；不要复制一份完整专项报告。
@@ -88,11 +91,10 @@ date: 2026-10-21
 
 - `period`
 - `referralOverview`
-- `trackedBacklinksOverview`
+- `trackedDomainsOverview`
+- `domains[]`
 - `backlinks[]`
-- `landingPageSummary[]`
-- `topicClusterSummary[]`
 - `unmatchedReferralSources[]`
 - `healthCheck`
 
-`backlinks[]` 至少应保留 registry ID、URL、domain、targetUrl、publishedAt、matchMethod、current、previous、landingPages、events 和 alerts，确保报告可以追溯到单链。
+`backlinks[]` 至少保留 registry ID、URL、domain、targetUrl、publishedAt、`attributionLevel`、current/previous、`articleReferrerEvidence` 与 alert。同域多链时单篇 sessions 为 `null`，域名总量只在 `domains[]` 计一次。

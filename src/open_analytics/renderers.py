@@ -17,4 +17,6 @@ def markdown(findings):
             lines.append("| " + " | ".join(safe(row[k]) for k in ("source", "medium", "previous_date", "current_date", "delta")) + " |")
         summary = "Changes compare the last two observed dates per source/medium; they do not establish causation."
     template = Template(files("open_analytics").joinpath("resources/report.txt").read_text(encoding="utf-8"))
-    return template.substitute(workflow=findings["workflow"], summary=summary, results="\n".join(lines), warnings="\n".join("- " + safe(w) for w in findings["warnings"]))
+    title = ("Organic page diagnostic snapshot (not a weekly report)"
+             if findings["workflow"] == "weekly-organic-performance" else findings["workflow"])
+    return template.substitute(title=title, summary=summary, results="\n".join(lines), warnings="\n".join("- " + safe(w) for w in findings["warnings"]))

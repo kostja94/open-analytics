@@ -6,6 +6,7 @@
 import { writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { PACKAGE_ROOT } from './lib/config.mjs';
 import {
   createGa4Client,
   getGa4Config,
@@ -15,7 +16,7 @@ import {
 import { loadProjectConfig } from './lib/config.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = join(__dirname, '..', 'data');
+const DATA_DIR = join(PACKAGE_ROOT, 'data');
 
 const BASE_METRICS = [
   'sessions',
@@ -52,7 +53,7 @@ async function main() {
   if (hostname) console.log(`  Hostname: ${hostname}`);
 
   const REPORTS = [
-    { key: 'siteOverview', label: 'site-overview', dimensions: ['date'], metrics: BASE_METRICS },
+    { key: 'siteOverview', label: 'site-overview', dimensions: [], metrics: BASE_METRICS },
     { key: 'byChannel', label: 'by-channel', dimensions: ['sessionDefaultChannelGroup'], metrics: LIGHT_METRICS },
     {
       key: 'bySourceMedium',
@@ -67,8 +68,10 @@ async function main() {
 
   const output = {
     source: 'ga4-api',
+    parserVersion: 2,
     fetchedAt: new Date().toISOString(),
     ga4PropertyId: propertyId,
+    hostname: hostname || null,
     period: {
       current: periods.current,
       previous: periods.previous,

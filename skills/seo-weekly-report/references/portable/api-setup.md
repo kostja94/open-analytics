@@ -3,11 +3,12 @@ title: API 接入清单
 description: 说明完整周报的 GSC、GA4 与可选 Bing 接入
 type: spec
 date: 2026-10-21
+updated: 2026-10-21
 ---
 
 # API 接入清单（人类操作）
 
-按顺序完成。全部在本文件夹 `scripts/` 内配置，无需其他文档。
+按顺序完成。使用客户目录时设置 `OPEN_ANALYTICS_PROJECT_ROOT`；项目配置、私有 `scripts/.env` 和数据包都留在客户目录，通用脚本从 Open Analytics 运行。未设置客户目录时才在本 Skill 文件夹操作。
 
 ---
 
@@ -20,7 +21,7 @@ date: 2026-10-21
 | 3 | 凭据 → 服务账号 → 创建 JSON 密钥 |
 | 4 | [Search Console](https://search.google.com/search-console) 添加 **URL 前缀** 属性 |
 | 5 | 设置 → 用户 → 添加服务账号邮箱，权限 **Full** |
-| 6 | 写入 `scripts/.env`：`GSC_SITE_URL`（须含尾斜杠，如 `https://example.com/`）、`GSC_CLIENT_EMAIL`、`GSC_PRIVATE_KEY` |
+| 6 | 写入客户目录的 `scripts/.env`：`GSC_SITE_URL`（须含尾斜杠，如 `https://example.com/`），以及 `GSC_CLIENT_EMAIL` + `GSC_PRIVATE_KEY`；也可用 `GSC_KEY_FILE` 或 `GOOGLE_SERVICE_ACCOUNT_KEY_FILE` 指向本机服务账号 JSON，勿将密钥提交仓库 |
 
 **注意**：GSC 日期为**太平洋时间**；数据延迟约 **2–3 天**。国内拉数可能需要 VPN 访问 Google OAuth 端点。
 
@@ -48,7 +49,7 @@ date: 2026-10-21
 | 1 | 同一 GCP 项目启用 **Google Analytics Data API** |
 | 2 | GA4 Admin → Property access → 添加服务账号 **Viewer** |
 | 3 | 记录 Property ID（纯数字） |
-| 4 | 写入 `.env`：`GA4_PROPERTY_ID`、`GA4_CLIENT_EMAIL`、`GA4_PRIVATE_KEY`（可与 GSC 同账号，留空 GA4_* 则 fallback GSC_*） |
+| 4 | 写入客户目录的 `.env`：`GA4_PROPERTY_ID`；凭据可用 `GA4_CLIENT_EMAIL` + `GA4_PRIVATE_KEY`、复用 GSC 凭据，或使用上面的显式服务账号 JSON 文件变量 |
 
 **核心 API**：`runReport` on `properties/{id}`
 

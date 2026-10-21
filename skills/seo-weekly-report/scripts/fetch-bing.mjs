@@ -6,12 +6,13 @@
 import { writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { PACKAGE_ROOT } from './lib/config.mjs';
 import { fetchBingWeeklyBundle } from './lib/bing-client.mjs';
 import { getReportPeriods } from './lib/ga4-client.mjs';
 import { getBingConfig } from './lib/bing-client.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = join(__dirname, '..', 'data');
+const DATA_DIR = join(PACKAGE_ROOT, 'data');
 
 async function main() {
   console.log('═══ Bing Webmaster 搜索数据拉取 ═══');

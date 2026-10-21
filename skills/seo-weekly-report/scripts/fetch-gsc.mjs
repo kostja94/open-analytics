@@ -9,9 +9,10 @@ import { fileURLToPath } from 'url';
 import { fetchGscWeeklyBundle } from './lib/gsc-client.mjs';
 import { getReportPeriods } from './lib/ga4-client.mjs';
 import { getGscConfig } from './lib/gsc-client.mjs';
+import { PACKAGE_ROOT } from './lib/config.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = join(__dirname, '..', 'data');
+const DATA_DIR = join(PACKAGE_ROOT, 'data');
 
 async function main() {
   console.log('═══ GSC 搜索数据拉取 ═══');
@@ -33,6 +34,9 @@ async function main() {
     },
     overall: bundle.overall,
     overallPrev: bundle.overallPrev,
+    overallScope: bundle.overallScope,
+    dimensionRowsScope: bundle.dimensionRowsScope,
+    dimensionRowLimits: bundle.dimensionRowLimits,
     dimensions: bundle.dimensions,
   };
 

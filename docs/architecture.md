@@ -3,6 +3,7 @@ title: Architecture
 description: Define module ownership, contracts and extension boundaries
 type: spec
 date: 2026-10-21
+updated: 2026-10-21
 ---
 
 # Architecture
@@ -23,13 +24,13 @@ date: 2026-10-21
 | Renderers | Present findings as Markdown | src/open_analytics/renderers.py |
 | Context | External customer rules | examples/demo/config.json |
 
-The full two-period SEO weekly report has one owner: `skills/seo-weekly-report/` (Node API collectors, versioned bundle, health checks and report instructions). Its generated data and client configuration are private. The Python `weekly-organic-performance` workflow is a separate, deliberately limited single-window page summary. Do not duplicate the full report template or bundle rules in the Python renderer until that workflow is deliberately replaced and parity tested.
+The full two-period SEO weekly report has one owner: `skills/seo-weekly-report/` (source-neutral evidence intake, optional Node API collectors and bundle, health checks and report instructions). Data collection is an adapter layer: Analytics MCP, an authorized in-app browser/computer-use session, user exports and API collectors can all supply evidence. The report does not require a Node bundle when another source provides sufficient, traceable data. Its generated data and client configuration are private. The Python `weekly-organic-performance` workflow is a separate, deliberately limited single-window page summary. Do not duplicate the full report template or bundle rules in the Python renderer until that workflow is deliberately replaced and parity tested.
 
 Executable modules use one installable package rather than duplicate top-level implementations. Resources ship with the package. Empty future modules are not created.
 
 ## Composition
 
-A connector is a supported platform/dataset mapping plus a transport. Provider-specific query construction and response decoding remain at the integration boundary. A generic transport cannot make every API or MCP implementation compatible.
+A connector is a supported platform/dataset mapping plus a transport. Provider-specific query construction and response decoding remain at the integration boundary. A generic transport cannot make every API or MCP implementation compatible. The Python prototype currently implements CSV and an injected MCP caller, not browser automation; browser observations enter the full weekly-report Skill through its evidence-intake contract rather than a claimed Python browser connector.
 
 Bindings are explicit in v0.1. There is no automatic fallback. An unavailable transport fails visibly; malformed or incomplete data must never trigger silent fallback to a different population. Future resolution must compare scope, time window, freshness and completeness before switching.
 
