@@ -3,7 +3,7 @@ title: API 接入清单
 description: 说明完整周报的 GSC、GA4 与可选 Bing 接入
 type: spec
 date: 2026-10-21
-updated: 2026-10-21
+updated: 2026-10-31
 ---
 
 # API 接入清单（人类操作）
@@ -67,6 +67,24 @@ updated: 2026-10-21
 | eventCount | 转化事件 |
 
 本包脚本对 **current 周 vs previous 周** 各跑一次 report（双 dateRange）。
+
+### CLI OAuth / ADC 恢复（可选取数方式）
+
+已由 Google Analytics CLI/API 使用的 OAuth 授权失效时，可恢复用户 ADC 授权后直接读取 GA API；本包现有 Node 采集器仍按服务账号配置，不因 ADC 恢复而自动切换认证。
+
+1. 先测试当前授权。`invalid_grant` 通常表示刷新令牌失效；`ACCESS_TOKEN_SCOPE_INSUFFICIENT` 表示当前令牌缺少所需 scope，二者不能混为一谈。
+2. Google 若拦截 gcloud 默认客户端，不反复重试或绕过拦截。优先使用用户已有、允许 Analytics 访问的自定义 OAuth 客户端；没有可用客户端时需由用户配置，不能假设默认客户端可用。
+3. 使用本机私有 OAuth 客户端配置文件发起授权，例如 PowerShell：
+
+   ```powershell
+   gcloud auth application-default login '--client-id-file=C:\private\oauth-client.json' '--scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/analytics.readonly'
+   ```
+
+   本次验证的 gcloud 版本要求同时包含 `cloud-platform`；这属于 CLI 的要求，不代表 GA 报告本身需要 Cloud API 权限。用户应在授权页核对权限；不需要该范围时使用支持 Analytics-only scope 的 OAuth 流程。
+4. 用户完成浏览器授权后，确认 CLI 回调成功，再实际调用 Analytics Admin API 的账户/属性列表和 Data API 的目标报告。ADC 成功不证明 MCP 进程已重新加载凭据，必要时重新连接 MCP。
+5. 如复用旧 ADC 中的自定义客户端信息，仅在本机私密环境生成标准客户端配置，不输出 client secret 或 refresh token；临时文件使用后删除。不要把 ADC、授权码、令牌或客户属性复制进仓库。
+
+上述流程于 2026-10-31 验证恢复了 Analytics Admin API 读取；具体属性 Data API 权限仍须逐项验证。不要覆盖无关账户授权或自动扩大 scope。
 
 ---
 
