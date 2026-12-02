@@ -1,6 +1,7 @@
 import argparse
 import json
 from pathlib import Path
+from .action_plan import action_plan
 from .contracts import CONTRACTS, validate
 from .workflows import WORKFLOWS, execute
 from .renderers import markdown
@@ -18,6 +19,9 @@ def main():
     check.add_argument("file", type=Path)
     render = sub.add_parser("render")
     render.add_argument("findings", type=Path)
+    plan = sub.add_parser("seo-action-plan", help="build a 30-day plan from a two-period SEO bundle")
+    plan.add_argument("--bundle", required=True, type=Path)
+    plan.add_argument("--output", type=Path, help="new Markdown file (defaults to stdout)")
     args = parser.parse_args()
     try:
         if args.command == "discover":
@@ -27,6 +31,15 @@ def main():
             print(f"Valid: {len(rows)} rows")
         elif args.command == "render":
             print(markdown(json.loads(args.findings.read_text(encoding="utf-8"))))
+        elif args.command == "seo-action-plan":
+            bundle = json.loads(args.bundle.read_text(encoding="utf-8-sig"))
+            result = action_plan(bundle)
+            if args.output is None:
+                print(result, end="")
+            else:
+                with args.output.open("x", encoding="utf-8") as output:
+                    output.write(result)
+                print(f"Report: {args.output}")
         else:
             config = json.loads(args.config.read_text(encoding="utf-8"))
             for binding in config["bindings"]:

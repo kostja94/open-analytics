@@ -29,3 +29,11 @@ For an embedded MCP host, call open_analytics.workflows.execute with an invoke(t
 Run bundles can contain sensitive context and normalized data. Store real runs privately and review them before sharing.
 
 For the separate full two-period SEO report, start from [seo-weekly-report](../skills/seo-weekly-report/SKILL.md). Its [evidence intake](../skills/seo-weekly-report/references/portable/evidence-intake.md) accepts Analytics MCP, authorized browser observations, user exports or the optional Node API collector. Only the API collector requires project-specific credentials; the Python demo command above does not produce a full report.
+
+## Generate a 30-day SEO action plan
+
+```powershell
+open-analytics seo-action-plan --bundle examples/demo/seo-report-bundle.json
+```
+
+Pass an existing SEO weekly-report bundle or a bundle with two equal, non-overlapping periods. The demo compares two 90-day periods. The command uses the supplied evidence only, so a weekly bundle produces a plan based on those weeks. Use `--output plan.md` to save the report to a new file. Keep plans based on private data in your project's private output directory.
